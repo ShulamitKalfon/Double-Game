@@ -1,3 +1,6 @@
+## 🎮 DOUBLE
+- [▶ Play now](https://shulamitkalfon.github.io/שם-הריפו/)
+
 # Double-Game
 
 A Java & JavaFX desktop application that generates a playable 55-card matching deck (inspired by Dobble / Spot It!), where every pair of cards shares **exactly one** symbol.
