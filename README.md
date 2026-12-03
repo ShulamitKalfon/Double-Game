@@ -1,5 +1,5 @@
 ## 🎮 DOUBLE
-- [▶ Play now!!][(https://shulamitkalfon.github.io/שם-הריפו/)](https://github.com/ShulamitKalfon/Double-Game/commit/c1cefca343ac1b7b09f51bcdaa3f45b6d0cbd11b)
+[▶ Play now!!](https://shulamitkalfon.github.io/Double-Game/)
 
 # Double-Game
 
