@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOUBLE – Find the Common Symbol</title>
+<style>
+  :root{
+    --bg1:#1b1464; --bg2:#7b2ff7; --bg3:#f107a3;
+    --ok:#22c55e; --bad:#ef4444; --gold:#ffd23f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    background-attachment:fixed;
+    display:flex;flex-direction:column;align-items:center;
+    padding:16px 12px 28px;user-select:none;
+  }
+  h1{margin:4px 0 0;font-size:clamp(2rem,6vw,3.2rem);letter-spacing:.25em;
+     background:linear-gradient(90deg,#ffd23f,#ff6ec7,#6ee7ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+  h2{margin:6px 0 14px;font-size:clamp(1rem,3.5vw,1.5rem);font-weight:600;opacity:.95;text-align:center}
+  .stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+  .stat{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);
+        border-radius:14px;padding:6px 16px;text-align:center;min-width:92px}
+  .stat b{display:block;font-size:1.4rem}
+  .stat span{font-size:.72rem;letter-spacing:.1em;opacity:.85;text-transform:uppercase}
+  .timerWrap{width:min(92vw,720px);height:16px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;margin-bottom:18px;
+             border:1px solid rgba(255,255,255,.25)}
+  #bar{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#ffd23f,#ef4444);
+       background-size:400% 100%;transition:none;transform-origin:left}
+  .arena{display:flex;gap:clamp(12px,4vw,44px);justify-content:center;flex-wrap:wrap;align-items:flex-start}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .label{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;opacity:.9}
+  .pileWrap{position:relative}
+  .pileWrap::before,.pileWrap::after{content:"";position:absolute;inset:0;border-radius:50%;background:#e9e4ff;
+      box-shadow:0 6px 14px rgba(0,0,0,.35);z-index:0}
+  .pileWrap::before{transform:translate(8px,8px)}
+  .pileWrap::after{transform:translate(4px,4px);background:#f3efff}
+  .card{
+    --size:clamp(150px,40vw,320px);
+    width:var(--size);height:var(--size);border-radius:50%;position:relative;z-index:1;
+    background:radial-gradient(circle at 30% 25%,#fff,#f4f1ff 70%);
+    box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 5px rgba(123,47,247,.25);
+    container-type:inline-size;transition:transform .25s;
+  }
+  .card.back{background:repeating-conic-gradient(from 0deg,#7b2ff7 0 10deg,#f107a3 10deg 20deg);}
+  .card.back::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:30cqw;font-weight:800;color:#fff;
+                    text-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .card.pop{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.8) rotate(-8deg);opacity:.3}100%{transform:none;opacity:1}}
+  .sym{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;line-height:1;
+       transition:transform .12s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .sym:hover{transform:translate(-50%,-50%) scale(1.15)!important}
+  .sym.hit{animation:hit .5s infinite alternate;filter:drop-shadow(0 0 10px var(--gold)) drop-shadow(0 0 6px var(--gold))}
+  @keyframes hit{from{outline:0}to{outline:0;filter:drop-shadow(0 0 16px #22c55e) drop-shadow(0 0 8px #22c55e)}}
+  .card.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .card.good{box-shadow:0 0 0 6px var(--ok),0 0 40px var(--ok)}
+  .card.bad{box-shadow:0 0 0 6px var(--bad),0 0 40px var(--bad)}
+  .badge{position:absolute;right:-6px;top:-6px;z-index:3;background:var(--gold);color:#3b2a00;font-weight:800;border-radius:99px;
+         padding:4px 12px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  #msg{height:34px;margin-top:18px;font-size:1.2rem;font-weight:700;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .btn{
+    margin-top:6px;border:0;cursor:pointer;font-size:1.4rem;font-weight:800;letter-spacing:.08em;color:#3b2a00;
+    padding:14px 42px;border-radius:99px;background:linear-gradient(180deg,#ffe36e,#ffb800);
+    box-shadow:0 6px 0 #b57f00,0 12px 24px rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s;
+  }
+  .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b57f00,0 4px 10px rgba(0,0,0,.35)}
+  .btn[hidden]{display:none}
+  .btn.stop{font-size:1rem;padding:10px 28px;color:#fff;background:linear-gradient(180deg,#ff6b6b,#d62828);
+            box-shadow:0 5px 0 #8f1a1a,0 10px 20px rgba(0,0,0,.35)}
+  .overlay{position:fixed;inset:0;background:rgba(10,5,40,.78);backdrop-filter:blur(6px);display:none;place-items:center;z-index:10;padding:20px}
+  .overlay.show{display:grid}
+  .modal{background:linear-gradient(160deg,#2a1a8a,#8a2be2);border:2px solid rgba(255,255,255,.3);border-radius:24px;
+         padding:28px 34px;text-align:center;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .modal h3{margin:0 0 8px;font-size:1.8rem}
+  .modal p{margin:6px 0 14px;opacity:.92}
+</style>
+</head>
+<body>
+  <h1>DOUBLE</h1>
+  <h2>Find the Common Symbol</h2>
+
+  <div class="stats">
+    <div class="stat"><b id="sPile">54</b><span>In pile</span></div>
+    <div class="stat"><b id="sWon">0</b><span>Cards won</span></div>
+    <div class="stat"><b id="sTime">5.0</b><span>Seconds</span></div>
+  </div>
+  <div class="timerWrap"><div id="bar"></div></div>
+
+  <div class="arena">
+    <div class="slot">
+      <div class="label">Pile</div>
+      <div class="pileWrap"><div class="card back" id="cardPile"></div><div class="badge" id="badge">54</div></div>
+    </div>
+    <div class="slot">
+      <div class="label">Your card</div>
+      <div class="card back" id="cardRef"></div>
+    </div>
+  </div>
+
+  <div id="msg"></div>
+  <button class="btn" id="play">PLAY NOW</button>
+  <button class="btn stop" id="stop" hidden>■ STOP</button>
+
+  <div class="overlay" id="end">
+    <div class="modal">
+      <h3 id="endTitle">Game Over</h3>
+      <p id="endText"></p>
+      <button class="btn" id="again">PLAY AGAIN</button>
+    </div>
+  </div>
+
+<script>
+const EMOJI=["🍎","🍌","🍇","🍓","🍒","🍑","🍍","🥝","🍉","🍋","🌵","🌸","🌻","🌈","⭐","🌙","☀️","❄️","🔥","💧","⚡","🍀","🎈","🎁","🎵","🎲","🎯","🚗","✈️","🚀","⚓","🔔","🔑","💎","👑","🐶","🐱","🐭","🐰","🦊","🐻","🐼","🐸","🐵","🐔","🐧","🐢","🐙","🦋","🐞","🐝","🦄","🐬","🐳","🦉","🍕","🍔","🍦","🍩"];
+const N=7, TIME=5000;
+
+// Projective plane of order 7: 57 cards, 8 symbols per card, any two cards share exactly one symbol
+function buildDeck(){
+  const cards=[];
+  cards.push(Array.from({length:N+1},(_,i)=>i));
+  for(let j=0;j<N;j++){
+    const c=[0];
+    for(let k=0;k<N;k++) c.push(N+1+N*j+k);
+    cards.push(c);
+  }
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++){
+    const c=[i+1];
+    for(let k=0;k<N;k++) c.push(N+1+N*k+((i*k+j)%N));
+    cards.push(c);
+  }
+  return cards;
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const symbolsOf=shuffle([...EMOJI]).slice(0,57);
+
+let pile,collected,common,running=false,startT=0,raf=0,timeoutId=0;
+
+function renderCard(el,card){
+  el.className="card pop";el.innerHTML="";
+  const ids=shuffle([...card]);
+  const off=Math.random()*Math.PI*2;
+  ids.forEach((id,i)=>{
+    const b=document.createElement("button");
+    b.className="sym";b.dataset.id=id;b.textContent=symbolsOf[id];
+    let x=50,y=50,size=19+Math.random()*4;
+    if(i>0){
+      const a=off+(i-1)*(Math.PI*2/7)+(Math.random()-.5)*.18;
+      const r=32+(Math.random()-.5)*2.5;
+      x=50+r*Math.cos(a);y=50+r*Math.sin(a);size=14.5+Math.random()*3.5;
+    }
+    b.style.left=x+"%";b.style.top=y+"%";b.style.fontSize=size+"cqw";
+    b.style.transform=`translate(-50%,-50%) rotate(${Math.round(Math.random()*120-60)}deg)`;
+    b.addEventListener("pointerdown",e=>{e.preventDefault();pick(+b.dataset.id,el)});
+    el.appendChild(b);
+  });
+}
+function showBack(el){el.className="card back";el.innerHTML=""}
+function updateStats(){
+  $("sPile").textContent=pile.length;$("badge").textContent=pile.length;
+  $("sWon").textContent=collected.length-1;
+}
+function newGame(){
+  const deck=shuffle(buildDeck()).slice(0,55);
+  collected=[deck[0]];pile=deck.slice(1);
+  running=false;cancelAnimationFrame(raf);clearTimeout(timeoutId);
+  showBack($("cardPile"));showBack($("cardRef"));
+  $("bar").style.transform="scaleX(1)";$("sTime").textContent="5.0";$("msg").textContent="";
+  $("play").hidden=false;$("stop").hidden=true;$("end").classList.remove("show");
+  updateStats();
+}
+function startRound(){
+  const ref=collected[collected.length-1],top=pile[0];
+  common=top.find(s=>ref.includes(s));
+  renderCard($("cardPile"),top);renderCard($("cardRef"),ref);
+  $("msg").textContent="Find the common symbol!";
+  running=true;startT=performance.now();
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(!running)return;
+  const left=Math.max(0,TIME-(now-startT));
+  $("bar").style.transform=`scaleX(${left/TIME})`;
+  $("sTime").textContent=(left/1000).toFixed(1);
+  if(left<=0){fail();return}
+  raf=requestAnimationFrame(tick);
+}
+function highlight(cls){
+  document.querySelectorAll(`.sym[data-id="${common}"]`).forEach(s=>s.classList.add("hit"));
+  $("cardPile").classList.add(cls);$("cardRef").classList.add(cls);
+}
+function pick(id,el){
+  if(!running)return;
+  if(id===common){
+    running=false;cancelAnimationFrame(raf);
+    highlight("good");
+    const won=pile.shift();collected.push(won);updateStats();
+    $("msg").textContent="🎉 Got it! You win the card!";
+    if(pile.length===0){timeoutId=setTimeout(endGame,1100);return}
+    timeoutId=setTimeout(startRound,1100);
+  }else{
+    el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+  }
+}
+function fail(){
+  running=false;highlight("bad");
+  if(collected.length>1){
+    pile.push(collected.pop());
+    $("msg").textContent="⏰ Time's up! A card was taken from you.";
+  }else{
+    $("msg").textContent="⏰ Time's up! The pile is reshuffled.";
+  }
+  shuffle(pile);updateStats();
+  timeoutId=setTimeout(startRound,1500);
+}
+function endGame(){
+  const n=collected.length-1;
+  $("stop").hidden=true;
+  $("endTitle").textContent=n>=54?"🏆 Perfect!":"🎉 Game Over";
+  $("endText").textContent=`You collected ${n} of 54 cards.`;
+  $("end").classList.add("show");
+}
+$("play").addEventListener("click",()=>{$("play").hidden=true;$("stop").hidden=false;startRound()});
+$("stop").addEventListener("click",newGame);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("stop").hidden)newGame()});
+$("again").addEventListener("click",newGame);
+newGame();
+</script>
+</body>
+</html>
